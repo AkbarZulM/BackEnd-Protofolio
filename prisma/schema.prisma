@@ -1,0 +1,46 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("admin")
+}
+
+model Tool {
+  id       Int       @id @default(autoincrement())
+  name     String
+  projects Project[]
+
+  @@map("tools")
+}
+
+model Project {
+  id          Int    @id @default(autoincrement())
+  title       String
+  slug        String @unique
+  description String
+
+  toolId Int
+  tool   Tool @relation(fields: [toolId], references: [id])
+
+  githubUrl   String?
+  demoUrl     String?
+  thumbnail   String? // url / path image
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("projects")
+}
